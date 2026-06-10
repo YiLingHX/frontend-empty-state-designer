@@ -1,0 +1,3 @@
+display_name: Frontend Empty State Designer
+short_description: Design robust empty, loading, error, and no-result states for data-driven frontend pages.
+default_prompt: Use this skill to improve a frontend list, table, search, or dashboard page by adding complete empty, loading, error, and no-result states.

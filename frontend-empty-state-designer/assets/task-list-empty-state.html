@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task List Empty State Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --text: #20242a;
+      --muted: #667085;
+      --line: #d9dee7;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --danger: #b42318;
+      --warn-bg: #fff4ed;
+      --shadow: 0 12px 30px rgba(22, 29, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(960px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .shell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    button,
+    input {
+      min-height: 38px;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #b8c0cc;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+    }
+
+    input {
+      width: min(320px, 100%);
+      border: 1px solid var(--line);
+      padding: 0 12px;
+      color: var(--text);
+    }
+
+    .content {
+      padding: 20px;
+      min-height: 360px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .task strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .task span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: #1849a9;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 300px;
+      padding: 28px;
+      text-align: center;
+      border: 1px dashed #c4ccda;
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .empty-state.error {
+      border-color: #fecdca;
+      background: var(--warn-bg);
+    }
+
+    .empty-box {
+      max-width: 430px;
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      background: #eef4ff;
+      color: var(--accent);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .error .icon {
+      background: #fee4e2;
+      color: var(--danger);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .empty-state p {
+      margin: 0 auto 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .skeleton {
+      display: grid;
+      gap: 10px;
+    }
+
+    .skeleton-row {
+      height: 66px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #edf0f5, #f7f8fb, #edf0f5);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    @media (max-width: 700px) {
+      main {
+        width: min(100% - 20px, 960px);
+        margin: 16px auto;
+      }
+
+      .toolbar,
+      .task,
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+
+      .controls,
+      .search-row {
+        justify-content: stretch;
+      }
+
+      button,
+      input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="shell" aria-label="Task list demo">
+      <header class="toolbar">
+        <div>
+          <h1>Tasks</h1>
+          <p class="subtitle">Standalone validation page for empty, filtered, loading, error, and permission states.</p>
+        </div>
+        <div class="controls" aria-label="Demo state controls">
+          <button type="button" data-mode="data" class="primary">Data</button>
+          <button type="button" data-mode="empty">Empty</button>
+          <button type="button" data-mode="loading">Loading</button>
+          <button type="button" data-mode="error">Error</button>
+          <button type="button" data-mode="permission">No access</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="search-row">
+          <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks">
+          <button id="clearSearch" type="button">Clear search</button>
+        </div>
+        <div id="view" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tasks = [
+      { title: "Review invoice workflow", owner: "Maya Chen", status: "Today" },
+      { title: "Draft onboarding checklist", owner: "Leo Park", status: "Tomorrow" },
+      { title: "Confirm API error states", owner: "Nora Ali", status: "Friday" }
+    ];
+
+    let mode = "data";
+    const view = document.querySelector("#view");
+    const search = document.querySelector("#search");
+    const clearSearch = document.querySelector("#clearSearch");
+
+    function emptyState({ title, body, action, kind = "default", icon = "i" }) {
+      const className = kind === "error" ? "empty-state error" : "empty-state";
+      return `
+        <div class="${className}">
+          <div class="empty-box">
+            <div class="icon" aria-hidden="true">${icon}</div>
+            <h2>${title}</h2>
+            <p>${body}</p>
+            ${action || ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTasks(items) {
+      return `
+        <ul class="task-list">
+          ${items.map(task => `
+            <li class="task">
+              <div>
+                <strong>${task.title}</strong>
+                <span>Owner: ${task.owner}</span>
+              </div>
+              <span class="badge">${task.status}</span>
+            </li>
+          `).join("")}
+        </ul>
+      `;
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+
+      if (mode === "loading") {
+        view.innerHTML = `
+          <div class="skeleton" aria-label="Loading tasks">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === "error") {
+        view.innerHTML = emptyState({
+          title: "Tasks failed to load",
+          body: "The server did not return the task list. Retry the request to keep working.",
+          action: `<button type="button" class="primary" onclick="setMode('data')">Retry</button>`,
+          kind: "error",
+          icon: "!"
+        });
+        return;
+      }
+
+      if (mode === "permission") {
+        view.innerHTML = emptyState({
+          title: "You do not have access to tasks",
+          body: "Ask an administrator for task management access before viewing or creating tasks.",
+          action: `<button type="button" onclick="setMode('data')">Back to demo data</button>`,
+          icon: "lock"
+        });
+        return;
+      }
+
+      if (mode === "empty") {
+        view.innerHTML = emptyState({
+          title: "No tasks yet",
+          body: "Create your first task to start tracking ownership and due dates.",
+          action: `<button type="button" class="primary" onclick="setMode('data')">New task</button>`,
+          icon: "+"
+        });
+        return;
+      }
+
+      const filtered = tasks.filter(task => {
+        const text = `${task.title} ${task.owner} ${task.status}`.toLowerCase();
+        return text.includes(query);
+      });
+
+      if (query && filtered.length === 0) {
+        view.innerHTML = emptyState({
+          title: `No tasks match "${search.value.trim()}"`,
+          body: "Clear the search query to return to the full task list.",
+          action: `<button type="button" class="primary" onclick="clearQuery()">Clear search</button>`,
+          icon: "search"
+        });
+        return;
+      }
+
+      view.innerHTML = renderTasks(filtered);
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.querySelectorAll("[data-mode]").forEach(button => {
+        button.classList.toggle("primary", button.dataset.mode === mode);
+      });
+      render();
+    }
+
+    function clearQuery() {
+      search.value = "";
+      render();
+      search.focus();
+    }
+
+    window.setMode = setMode;
+    window.clearQuery = clearQuery;
+    search.addEventListener("input", render);
+    clearSearch.addEventListener("click", clearQuery);
+    document.querySelectorAll("[data-mode]").forEach(button => {
+      button.addEventListener("click", () => setMode(button.dataset.mode));
+    });
+    render();
+  </script>
+</body>
+</html>
